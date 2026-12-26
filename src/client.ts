@@ -14,9 +14,10 @@ import type {
   PaymentLink,
   PaymentLinkDetail,
   PendingBalance,
-  QrisPayInput,
-  QrisPayOrder,
+  QrisPayPayInput,
   QrisPayPreview,
+  QrisPayQueryInput,
+  QrisPayOrder,
   RawResponse,
   RefundResult,
   RequestOptions,
@@ -27,7 +28,7 @@ import type {
 
 const DEFAULT_BASE_URL = 'https://paymenku.com/api/v1';
 const DEFAULT_TIMEOUT_MS = 30_000;
-const VERSION = '0.3.0';
+const VERSION = '0.4.0';
 
 export interface PaymenkuOptions {
   /** Bawaan: https://paymenku.com/api/v1 */
@@ -358,18 +359,18 @@ class WalletResource {
 class QrisPayResource {
   constructor(private readonly client: Paymenku) {}
 
-  /** Baca QR tanpa membayar: detail merchant, nominal, fee, total. */
-  query(input: QrisPayInput, options: RequestOptions = {}): Promise<QrisPayPreview> {
+  /** Langkah 1: baca QR tanpa membayar -> id + detail merchant, nominal, fee, total. */
+  query(input: QrisPayQueryInput, options: RequestOptions = {}): Promise<QrisPayPreview> {
     return this.client
-      .request<QrisPayPreview>('POST', '/qris/pay/query', {
+      .request<QrisPayPreview>('POST', '/qris/query', {
         body: input,
         signal: options.signal,
       })
       .then((response) => response.data);
   }
 
-  /** Bayar QRIS milik merchant lain. Hanya untuk kunci live (`sk_live_`). */
-  pay(input: QrisPayInput, options: RequestOptions = {}): Promise<QrisPayOrder> {
+  /** Langkah 2: bayar QRIS memakai `id` dari query(). Hanya kunci live (`sk_live_`). */
+  pay(input: QrisPayPayInput, options: RequestOptions = {}): Promise<QrisPayOrder> {
     return this.client
       .request<QrisPayOrder>('POST', '/qris/pay', {
         body: input,

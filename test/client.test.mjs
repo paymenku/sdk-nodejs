@@ -184,10 +184,11 @@ const routes = {
         note: 'Funds will be available after 2 business days',
       },
     }),
-  'POST /qris/pay/query': () =>
+  'POST /qris/query': () =>
     json(200, {
       success: true,
       data: {
+        id: 'q-1',
         merchant_name: 'Merchant QR',
         merchant_location: 'LOMBOK TIMUR',
         acquirer_name: 'SHOPEEPAY',
@@ -197,6 +198,7 @@ const routes = {
         total: '1171.00',
         amount_required: false,
         qr_already_used: false,
+        expires_at: '2026-12-26T21:15:00+07:00',
       },
     }),
   'POST /qris/pay': (body) =>
@@ -439,10 +441,10 @@ test('QRIS Pay mengirim idempotency key dan membaca status', async () => {
   const api = client();
   const preview = await api.qrisPay.query({ qr_string: '000201...' });
   assert.equal(preview.qr_type, 'dynamic');
-  assert.equal(preview.fee, '12.00');
+  assert.equal(preview.id, 'q-1');
 
   const order = await api.qrisPay.pay(
-    { qr_string: '000201...', reference: 'INV-1' },
+    { id: preview.id, reference: 'INV-1' },
     { idempotencyKey: 'inv-1' },
   );
   assert.equal(order.id, 'c06cd948');
@@ -454,6 +456,7 @@ test('QRIS Pay mengirim idempotency key dan membaca status', async () => {
 
   const post = requests.find((r) => r.method === 'POST' && r.path === '/api/v1/qris/pay');
   assert.equal(post.headers['idempotency-key'], 'inv-1');
+  assert.equal(post.body.id, 'q-1');
   assert.equal(post.body.reference, 'INV-1');
 });
 

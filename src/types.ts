@@ -238,11 +238,16 @@ export interface RawResponse<T = unknown> {
 }
 
 
-export interface QrisPayInput {
+export interface QrisPayQueryInput {
   /** Isi QR mentah hasil pindai. */
   qr_string: string;
-  /** Wajib untuk QR tanpa nominal; bila QR bernominal harus sama. */
+  /** Wajib untuk QR statis (tanpa nominal); untuk QR dinamis harus sama bila dikirim. */
   amount?: number;
+}
+
+export interface QrisPayPayInput {
+  /** `id` dari query(); berlaku 15 menit, sekali pakai. */
+  id: string;
   reference?: string;
   callback_url?: string;
 }
@@ -267,6 +272,8 @@ export interface QrisPayOrder {
 }
 
 export interface QrisPayPreview {
+  /** Dipakai di pay(); null bila QR belum bisa dibayar. */
+  id: string | null;
   merchant_name: string | null;
   merchant_location: string | null;
   acquirer_name: string | null;
@@ -276,4 +283,5 @@ export interface QrisPayPreview {
   total: string | null;
   amount_required: boolean;
   qr_already_used: boolean;
+  expires_at: string | null;
 }

@@ -97,11 +97,12 @@ Membayar QRIS milik merchant lain memakai saldo tersedia. Hanya untuk kunci
 live (`sk_live_`).
 
 ```js
-// Baca dulu tanpa membayar: detail merchant, nominal, fee, total.
+// Langkah 1: baca QR tanpa membayar -> id + detail merchant, nominal, fee, total.
 const preview = await paymenku.qrisPay.query({ qr_string: '000201...' });
 
+// Langkah 2: bayar memakai id dari query (berlaku 15 menit, sekali pakai).
 const order = await paymenku.qrisPay.pay(
-  { qr_string: '000201...', reference: 'INV-1' },
+  { id: preview.id, reference: 'INV-1' },
   { idempotencyKey: 'inv-1' },
 );
 
