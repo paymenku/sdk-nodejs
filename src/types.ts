@@ -265,3 +265,15 @@ export interface QrisPayOrder {
   receipt_url: string | null;
   created_at: string;
 }
+
+export interface QrisPayPreview {
+  merchant_name: string | null;
+  merchant_location: string | null;
+  acquirer_name: string | null;
+  qr_type: 'static' | 'dynamic';
+  amount: string | null;
+  fee: string | null;
+  total: string | null;
+  amount_required: boolean;
+  qr_already_used: boolean;
+}

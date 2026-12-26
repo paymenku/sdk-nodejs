@@ -184,6 +184,21 @@ const routes = {
         note: 'Funds will be available after 2 business days',
       },
     }),
+  'POST /qris/pay/query': () =>
+    json(200, {
+      success: true,
+      data: {
+        merchant_name: 'Merchant QR',
+        merchant_location: 'LOMBOK TIMUR',
+        acquirer_name: 'SHOPEEPAY',
+        qr_type: 'dynamic',
+        amount: '1159.00',
+        fee: '12.00',
+        total: '1171.00',
+        amount_required: false,
+        qr_already_used: false,
+      },
+    }),
   'POST /qris/pay': (body) =>
     json(202, {
       success: true,
@@ -422,6 +437,10 @@ test('payment link dan wallet', async () => {
 
 test('QRIS Pay mengirim idempotency key dan membaca status', async () => {
   const api = client();
+  const preview = await api.qrisPay.query({ qr_string: '000201...' });
+  assert.equal(preview.qr_type, 'dynamic');
+  assert.equal(preview.fee, '12.00');
+
   const order = await api.qrisPay.pay(
     { qr_string: '000201...', reference: 'INV-1' },
     { idempotencyKey: 'inv-1' },

@@ -1,6 +1,6 @@
 {
   "name": "@paymenku/sdk-nodejs",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "SDK Node.js untuk API Paymenku — QRIS, Virtual Account, e-wallet, payment link, QRIS Pay, dan wallet",
   "license": "MIT",
   "type": "module",
