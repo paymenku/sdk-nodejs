@@ -263,6 +263,8 @@ export interface QrisPayOrder {
   total: string;
   merchant_name: string | null;
   merchant_location: string | null;
+  merchant_category: string | null;
+  qr_type: 'static' | 'dynamic';
   partner_reference_no: string;
   provider_reference_no: string | null;
   paid_at: string | null;
@@ -277,6 +279,7 @@ export interface QrisPayPreview {
   merchant_name: string | null;
   merchant_location: string | null;
   acquirer_name: string | null;
+  merchant_category: string | null;
   qr_type: 'static' | 'dynamic';
   amount: string | null;
   fee: string | null;
