@@ -184,6 +184,46 @@ const routes = {
         note: 'Funds will be available after 2 business days',
       },
     }),
+  'POST /qris/pay': (body) =>
+    json(202, {
+      success: true,
+      data: {
+        id: 'c06cd948',
+        reference: body.reference ?? null,
+        status: 'processing',
+        amount: '1159.00',
+        fee: '12.00',
+        total: '1171.00',
+        merchant_name: 'Merchant QR',
+        merchant_location: 'LOMBOK TIMUR',
+        partner_reference_no: 'QT-1',
+        provider_reference_no: 'ref-1',
+        paid_at: null,
+        fail_reason: null,
+        receipt_url: null,
+        created_at: '2026-12-26T20:47:01+07:00',
+      },
+    }),
+  'GET /qris/pay/c06cd948': () =>
+    json(200, {
+      success: true,
+      data: {
+        id: 'c06cd948',
+        reference: 'INV-1',
+        status: 'paid',
+        amount: '1159.00',
+        fee: '12.00',
+        total: '1171.00',
+        merchant_name: 'Merchant QR',
+        merchant_location: 'LOMBOK TIMUR',
+        partner_reference_no: 'QT-1',
+        provider_reference_no: 'ref-1',
+        paid_at: '2026-12-26T20:47:07+07:00',
+        fail_reason: null,
+        receipt_url: 'https://example.com/r',
+        created_at: '2026-12-26T20:47:01+07:00',
+      },
+    }),
 };
 
 before(async () => {
@@ -378,6 +418,24 @@ test('payment link dan wallet', async () => {
 
   const pending = await api.wallet.pendingBalance();
   assert.equal(pending.clearing_days, 2);
+});
+
+test('QRIS Pay mengirim idempotency key dan membaca status', async () => {
+  const api = client();
+  const order = await api.qrisPay.pay(
+    { qr_string: '000201...', reference: 'INV-1' },
+    { idempotencyKey: 'inv-1' },
+  );
+  assert.equal(order.id, 'c06cd948');
+  assert.equal(order.status, 'processing');
+  assert.equal(order.fee, '12.00');
+
+  const paid = await api.qrisPay.get('c06cd948');
+  assert.equal(paid.status, 'paid');
+
+  const post = requests.find((r) => r.method === 'POST' && r.path === '/api/v1/qris/pay');
+  assert.equal(post.headers['idempotency-key'], 'inv-1');
+  assert.equal(post.body.reference, 'INV-1');
 });
 
 test('verifikasi tanda tangan webhook', () => {

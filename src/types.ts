@@ -236,3 +236,32 @@ export interface RawResponse<T = unknown> {
   data: T;
   body: unknown;
 }
+
+
+export interface QrisPayInput {
+  /** Isi QR mentah hasil pindai. */
+  qr_string: string;
+  /** Wajib untuk QR tanpa nominal; bila QR bernominal harus sama. */
+  amount?: number;
+  reference?: string;
+  callback_url?: string;
+}
+
+export type QrisPayStatus = 'processing' | 'paid' | 'failed' | 'unknown';
+
+export interface QrisPayOrder {
+  id: string;
+  reference: string | null;
+  status: QrisPayStatus;
+  amount: string;
+  fee: string;
+  total: string;
+  merchant_name: string | null;
+  merchant_location: string | null;
+  partner_reference_no: string;
+  provider_reference_no: string | null;
+  paid_at: string | null;
+  fail_reason: string | null;
+  receipt_url: string | null;
+  created_at: string;
+}

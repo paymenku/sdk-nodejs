@@ -14,6 +14,8 @@ import type {
   PaymentLink,
   PaymentLinkDetail,
   PendingBalance,
+  QrisPayInput,
+  QrisPayOrder,
   RawResponse,
   RefundResult,
   RequestOptions,
@@ -24,7 +26,7 @@ import type {
 
 const DEFAULT_BASE_URL = 'https://paymenku.com/api/v1';
 const DEFAULT_TIMEOUT_MS = 30_000;
-const VERSION = '0.1.0';
+const VERSION = '0.2.0';
 
 export interface PaymenkuOptions {
   /** Bawaan: https://paymenku.com/api/v1 */
@@ -85,6 +87,7 @@ export class Paymenku {
   readonly paymentInstructions: PaymentInstructionsResource;
   readonly paymentLinks: PaymentLinksResource;
   readonly wallet: WalletResource;
+  readonly qrisPay: QrisPayResource;
   readonly webhooks: WebhooksResource;
 
   private readonly apiKey: string;
@@ -114,6 +117,7 @@ export class Paymenku {
     this.paymentInstructions = new PaymentInstructionsResource(this);
     this.paymentLinks = new PaymentLinksResource(this);
     this.wallet = new WalletResource(this);
+    this.qrisPay = new QrisPayResource(this);
     this.webhooks = new WebhooksResource();
   }
 
@@ -346,6 +350,27 @@ class WalletResource {
   pendingBalance(options: RequestOptions = {}): Promise<PendingBalance> {
     return this.client
       .request<PendingBalance>('GET', '/wallet/balance/pending', { signal: options.signal })
+      .then((response) => response.data);
+  }
+}
+
+class QrisPayResource {
+  constructor(private readonly client: Paymenku) {}
+
+  /** Bayar QRIS milik merchant lain. Hanya untuk kunci live (`sk_live_`). */
+  pay(input: QrisPayInput, options: RequestOptions = {}): Promise<QrisPayOrder> {
+    return this.client
+      .request<QrisPayOrder>('POST', '/qris/pay', {
+        body: input,
+        idempotencyKey: options.idempotencyKey,
+        signal: options.signal,
+      })
+      .then((response) => response.data);
+  }
+
+  get(id: string, options: RequestOptions = {}): Promise<QrisPayOrder> {
+    return this.client
+      .request<QrisPayOrder>('GET', `/qris/pay/${encodeURIComponent(id)}`, { signal: options.signal })
       .then((response) => response.data);
   }
 }

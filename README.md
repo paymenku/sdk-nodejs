@@ -91,6 +91,25 @@ const saldo = await paymenku.wallet.balance();
 const kliring = await paymenku.wallet.pendingBalance();
 ```
 
+## QRIS Pay
+
+Membayar QRIS milik merchant lain memakai saldo tersedia. Hanya untuk kunci
+live (`sk_live_`).
+
+```js
+const order = await paymenku.qrisPay.pay(
+  { qr_string: '000201...', reference: 'INV-1' },
+  { idempotencyKey: 'inv-1' },
+);
+
+const status = await paymenku.qrisPay.get(order.id);
+```
+
+Fee 1% dari nominal (di bawah Rp 10.000 tanpa minimum, mulai Rp 10.000 minimum
+Rp 500), batas Rp 1.000–Rp 1.000.000 per transaksi. Respons awal berstatus
+`processing`; status final dikirim lewat callback `qris.pay.paid` /
+`qris.pay.failed` atau dibaca dengan `get()`.
+
 ## Idempotensi
 
 ```js
